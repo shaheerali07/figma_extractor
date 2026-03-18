@@ -1,0 +1,19 @@
+{
+  "name": "figma-extractor",
+  "version": "1.0.0",
+  "description": "Extract design tokens and assets from a Figma file",
+  "main": "extract-figma.js",
+  "scripts": {
+    "extract": "node extract-figma.js",
+    "organize": "node auto-organize.js",
+    "zip": "node zip-output.js",
+    "pipeline": "node pipeline.js",
+    "server":   "node server.js"
+  },
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "axios": "^1.7.2",
+    "dotenv": "^16.4.5",
+    "express": "^5.2.1"
+  }
+}

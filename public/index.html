@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Figma Extractor</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f0f13;
+      color: #e2e2e9;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .card {
+      background: #1a1a24;
+      border: 1px solid #2e2e42;
+      border-radius: 16px;
+      padding: 2.5rem 2.5rem 2rem;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 2rem;
+    }
+
+    .logo svg { flex-shrink: 0; }
+
+    .logo-text {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-sub {
+      font-size: 0.75rem;
+      color: #6b6b88;
+      margin-top: 1px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #9494b0;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      background: #0f0f13;
+      border: 1px solid #2e2e42;
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-size: 0.9rem;
+      color: #e2e2e9;
+      font-family: "SF Mono", "Fira Code", monospace;
+      transition: border-color 0.15s;
+      outline: none;
+    }
+
+    input:focus { border-color: #6c5ce7; }
+
+    .field { margin-bottom: 1.2rem; }
+
+    .field-hint {
+      font-size: 0.72rem;
+      color: #52526a;
+      margin-top: 5px;
+    }
+
+    .field-hint a { color: #6c5ce7; text-decoration: none; }
+    .field-hint a:hover { text-decoration: underline; }
+
+    .toggle-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #52526a;
+      font-size: 0.75rem;
+      float: right;
+      margin-top: -1.4rem;
+      margin-right: 6px;
+      padding: 2px 4px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .toggle-btn:hover { color: #9494b0; }
+
+    .run-btn {
+      width: 100%;
+      background: #6c5ce7;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .run-btn:hover:not(:disabled) { background: #7d6ff0; }
+    .run-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Progress */
+    .progress-wrap {
+      margin-top: 1.5rem;
+      display: none;
+    }
+
+    .progress-wrap.visible { display: block; }
+
+    .progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .progress-label {
+      font-size: 0.78rem;
+      color: #9494b0;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 500;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid #2e2e42;
+      border-top-color: #6c5ce7;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    .spinner.hidden { display: none; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .log-box {
+      background: #0f0f13;
+      border: 1px solid #2e2e42;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: "SF Mono", "Fira Code", monospace;
+      font-size: 0.78rem;
+      line-height: 1.6;
+      max-height: 260px;
+      overflow-y: auto;
+      color: #b0b0c8;
+    }
+
+    .log-step  { color: #6c5ce7; font-weight: 600; }
+    .log-warn  { color: #e17055; }
+    .log-error { color: #d63031; font-weight: 600; }
+
+    /* Download */
+    .download-wrap {
+      margin-top: 1.2rem;
+      display: none;
+    }
+
+    .download-wrap.visible { display: block; }
+
+    .download-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      background: #00b894;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+
+    .download-btn:hover { background: #00cba9; }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+      background: #6b6b88;
+    }
+
+    .status-dot.running { background: #6c5ce7; animation: pulse 1s ease-in-out infinite; }
+    .status-dot.done    { background: #00b894; animation: none; }
+    .status-dot.error   { background: #d63031; animation: none; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.4; }
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="32" height="32" rx="8" fill="#6c5ce7"/>
+      <path d="M10 10h5.5a3 3 0 0 1 0 6H10V10Z" fill="white" opacity=".9"/>
+      <path d="M10 16h5.5a3 3 0 0 1 0 6H10V16Z" fill="white" opacity=".6"/>
+      <circle cx="21.5" cy="13" r="3" fill="white" opacity=".9"/>
+    </svg>
+    <div>
+      <div class="logo-text">Figma Extractor</div>
+      <div class="logo-sub">Design tokens · Assets · ZIP</div>
+    </div>
+  </div>
+
+  <form id="pipelineForm">
+    <div class="field">
+      <label for="token">Figma Personal Access Token</label>
+      <input type="password" id="token" name="token" placeholder="figd_••••••••••••••••••••••" autocomplete="off" required />
+      <button type="button" class="toggle-btn" data-target="token">show</button>
+      <div class="field-hint">
+        Get yours: Figma → Account Settings → Personal access tokens
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="fileKey">File Key</label>
+      <input type="text" id="fileKey" name="fileKey" placeholder="aBcDeFgHiJkLmNoP" autocomplete="off" required />
+      <div class="field-hint">
+        The alphanumeric ID in your Figma file URL:<br>
+        figma.com/file/<strong style="color:#9494b0">FILE_KEY</strong>/…
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="nodeId">Target Node ID <span style="color:#52526a;font-size:0.7rem;text-transform:none;font-weight:400">(optional — defaults to 57:14775)</span></label>
+      <input type="text" id="nodeId" name="nodeId" placeholder="57:14775" />
+    </div>
+
+    <button type="submit" class="run-btn" id="runBtn">Run Pipeline</button>
+  </form>
+
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-header">
+      <span class="progress-label">
+        <span class="status-dot" id="statusDot"></span>&nbsp; Pipeline output
+      </span>
+      <span class="spinner" id="spinner"></span>
+    </div>
+    <div class="log-box" id="logBox"></div>
+  </div>
+
+  <div class="download-wrap" id="downloadWrap">
+    <a class="download-btn" id="downloadLink" href="/download" download="design-tokens.zip">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1v9M5 7l3 3 3-3M2 12v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-1" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Download design-tokens.zip
+    </a>
+  </div>
+</div>
+
+<script>
+  // If the page is opened via Live Server (or any port other than 3000),
+  // point API calls at the Express server directly.
+  const API_BASE = (window.location.port === "3000" || window.location.port === "")
+    ? ""
+    : "http://localhost:3000";
+
+  // Toggle password visibility
+  document.querySelectorAll(".toggle-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const input = document.getElementById(btn.dataset.target);
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.textContent = show ? "hide" : "show";
+    });
+  });
+
+  // Point download link at Express server
+  document.getElementById("downloadLink").href = API_BASE + "/download";
+
+  const form        = document.getElementById("pipelineForm");
+  const runBtn      = document.getElementById("runBtn");
+  const progressWrap = document.getElementById("progressWrap");
+  const logBox      = document.getElementById("logBox");
+  const spinner     = document.getElementById("spinner");
+  const statusDot   = document.getElementById("statusDot");
+  const downloadWrap = document.getElementById("downloadWrap");
+
+  function appendLog(msg, cls) {
+    const line = document.createElement("div");
+    if (cls) line.className = cls;
+    line.textContent = msg;
+    logBox.appendChild(line);
+    logBox.scrollTop = logBox.scrollHeight;
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const token   = document.getElementById("token").value.trim();
+    const fileKey = document.getElementById("fileKey").value.trim();
+    const nodeId  = document.getElementById("nodeId").value.trim();
+
+    // Reset UI
+    logBox.innerHTML = "";
+    downloadWrap.classList.remove("visible");
+    progressWrap.classList.add("visible");
+    spinner.classList.remove("hidden");
+    statusDot.className = "status-dot running";
+    runBtn.disabled = true;
+    runBtn.textContent = "Running…";
+
+    const res = await fetch(API_BASE + "/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, fileKey, nodeId: nodeId || undefined }),
+    });
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = "";
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      buf += decoder.decode(value, { stream: true });
+      const events = buf.split("\n\n");
+      buf = events.pop(); // keep incomplete chunk
+
+      for (const raw of events) {
+        const line = raw.trim();
+        if (!line.startsWith("data:")) continue;
+        let payload;
+        try { payload = JSON.parse(line.slice(5).trim()); } catch { continue; }
+
+        const { type, msg } = payload;
+
+        if (type === "step")  { appendLog(msg, "log-step"); }
+        else if (type === "warn")  { appendLog(msg, "log-warn"); }
+        else if (type === "error") { appendLog(msg, "log-error"); }
+        else if (type === "done")  {
+          statusDot.className = "status-dot done";
+          spinner.classList.add("hidden");
+          runBtn.disabled = false;
+          runBtn.textContent = "Run Pipeline";
+          downloadWrap.classList.add("visible");
+        } else { appendLog(msg); }
+
+        if (type === "error" || type === "failed") {
+          statusDot.className = "status-dot error";
+          spinner.classList.add("hidden");
+          runBtn.disabled = false;
+          runBtn.textContent = "Run Pipeline";
+        }
+      }
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Environment — never commit credentials
+.env
+.env.*
+!.env.example
+
+# Extraction output — regenerated on every pipeline run
+design-system/
+design-tokens.zip
+
+# Node
+node_modules/
+npm-debug.log*
+package-lock.json
+
+# macOS
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Early coverage
+.early.coverage
